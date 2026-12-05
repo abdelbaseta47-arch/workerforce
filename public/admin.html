@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لوحة تحكم الإدارة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>body{font-family:'Cairo',sans-serif;} table{border-collapse:collapse;width:100%;} td,th{padding:8px 10px;text-align:right;border-bottom:1px solid #e2e8f0;font-size:13px;}</style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+  <!-- شاشة تسجيل الدخول -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
+      <h1 class="text-lg font-bold text-slate-800 mb-6 text-center">دخول الإدارة</h1>
+      <input id="login-username" type="text" placeholder="اسم المستخدم" class="w-full border border-slate-300 rounded-xl p-3 mb-3 text-right">
+      <input id="login-password" type="password" placeholder="كلمة المرور" class="w-full border border-slate-300 rounded-xl p-3 mb-4 text-right">
+      <p id="login-error" class="text-red-600 text-sm mb-3 hidden"></p>
+      <button onclick="login()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 rounded-xl transition">دخول</button>
+    </div>
+  </div>
+
+  <!-- لوحة التحكم -->
+  <div id="main-screen" class="hidden max-w-6xl mx-auto p-4">
+    <div class="flex items-center justify-between mb-6 pt-2">
+      <h1 class="font-bold text-slate-800 text-lg">لوحة تحكم الإدارة</h1>
+      <button onclick="logout()" class="text-sm text-slate-400">خروج</button>
+    </div>
+
+    <div class="flex gap-2 mb-6 bg-slate-100 p-1 rounded-xl flex-wrap">
+      <button class="tab-btn px-4 py-2 rounded-lg text-sm font-bold" data-tab="live">الحضور الحي</button>
+      <button class="tab-btn px-4 py-2 rounded-lg text-sm font-bold" data-tab="reports">التقارير</button>
+      <button class="tab-btn px-4 py-2 rounded-lg text-sm font-bold" data-tab="requests">الطلبات</button>
+      <button class="tab-btn px-4 py-2 rounded-lg text-sm font-bold" data-tab="workers">العمال</button>
+      <button class="tab-btn px-4 py-2 rounded-lg text-sm font-bold" data-tab="projects">المشاريع</button>
+      <button class="tab-btn px-4 py-2 rounded-lg text-sm font-bold" data-tab="cost">تقرير التكلفة</button>
+    </div>
+
+    <div id="tab-live" class="tab-content bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto"></div>
+    <div id="tab-reports" class="tab-content hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto"></div>
+    <div id="tab-requests" class="tab-content hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto"></div>
+
+    <div id="tab-workers" class="tab-content hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-4">
+        <h3 class="font-bold text-slate-700 mb-3">إضافة عامل جديد</h3>
+        <div class="grid grid-cols-2 gap-3">
+          <input id="w-username" placeholder="اسم المستخدم" class="border border-slate-300 rounded-xl p-3 text-right">
+          <input id="w-password" placeholder="كلمة المرور" class="border border-slate-300 rounded-xl p-3 text-right">
+          <input id="w-fullname" placeholder="الاسم بالكامل" class="border border-slate-300 rounded-xl p-3 text-right">
+          <input id="w-wage" type="number" placeholder="أجر الساعة" class="border border-slate-300 rounded-xl p-3 text-right">
+          <input id="w-ot" type="number" step="0.1" placeholder="معامل الأوفر تايم (مثال 1.5)" class="border border-slate-300 rounded-xl p-3 text-right">
+          <input id="w-hours" type="number" placeholder="ساعات اليوم الرسمية (مثال 8)" class="border border-slate-300 rounded-xl p-3 text-right">
+        </div>
+        <button onclick="addWorker()" class="mt-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-5 rounded-xl transition">إضافة</button>
+        <p id="worker-msg" class="text-sm mt-2"></p>
+      </div>
+      <div id="workers-list" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto"></div>
+    </div>
+
+    <div id="tab-projects" class="tab-content hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-4">
+        <h3 class="font-bold text-slate-700 mb-3">إضافة مشروع جديد</h3>
+        <div class="grid grid-cols-2 gap-3">
+          <input id="p-name" placeholder="اسم المشروع" class="border border-slate-300 rounded-xl p-3 text-right">
+          <input id="p-radius" type="number" placeholder="نطاق الحضور بالمتر (مثال 150)" class="border border-slate-300 rounded-xl p-3 text-right">
+          <input id="p-lat" type="number" step="any" placeholder="خط العرض Latitude" class="border border-slate-300 rounded-xl p-3 text-right">
+          <input id="p-lng" type="number" step="any" placeholder="خط الطول Longitude" class="border border-slate-300 rounded-xl p-3 text-right">
+        </div>
+        <p class="text-xs text-slate-400 mt-2">للحصول على الإحداثيات: افتح خرائط جوجل، اضغط مطولاً على موقع المصنع/المشروع، وانسخ الرقمين اللي بيظهروا.</p>
+        <button onclick="addProject()" class="mt-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-5 rounded-xl transition">إضافة</button>
+        <p id="project-msg" class="text-sm mt-2"></p>
+      </div>
+      <div id="projects-list" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto"></div>
+    </div>
+
+    <div id="tab-cost" class="tab-content hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-4">
+        <div class="flex gap-3 items-end">
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-2">الشهر</label>
+            <input id="cost-month" type="month" class="border border-slate-300 rounded-xl p-3">
+          </div>
+          <button onclick="loadCostReport()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-5 rounded-xl transition">عرض التقرير</button>
+        </div>
+      </div>
+      <div id="cost-list" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-x-auto"></div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

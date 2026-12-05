@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إعداد أول حساب أدمن</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>body{font-family:'Cairo',sans-serif;}</style>
+</head>
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-4">
+  <div class="w-full max-w-sm bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
+    <h1 class="text-lg font-bold text-slate-800 mb-2 text-center">إعداد أول حساب أدمن</h1>
+    <p class="text-xs text-slate-400 mb-6 text-center">استخدم الصفحة دي مرة واحدة بس عشان تنشئ حساب الإدارة الأول. بعد كده ادخل من admin.html العادية.</p>
+
+    <input id="secret" type="password" placeholder="كلمة السر السرية (SETUP_SECRET)" class="w-full border border-slate-300 rounded-xl p-3 mb-3 text-right">
+    <input id="username" type="text" placeholder="اسم المستخدم اللي عايزه" class="w-full border border-slate-300 rounded-xl p-3 mb-3 text-right">
+    <input id="password" type="password" placeholder="كلمة المرور" class="w-full border border-slate-300 rounded-xl p-3 mb-3 text-right">
+    <input id="full_name" type="text" placeholder="الاسم بالكامل" class="w-full border border-slate-300 rounded-xl p-3 mb-4 text-right">
+
+    <button onclick="createAdmin()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 rounded-xl transition">إنشاء الحساب</button>
+    <p id="msg" class="text-sm mt-3 text-center"></p>
+  </div>
+
+<script>
+async function createAdmin() {
+  const msgEl = document.getElementById("msg");
+  msgEl.textContent = "جاري الإنشاء...";
+  msgEl.className = "text-sm mt-3 text-center text-slate-500";
+  try {
+    const res = await fetch(window.location.origin + "/api/setup/seed-admin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        secret: document.getElementById("secret").value,
+        username: document.getElementById("username").value.trim(),
+        password: document.getElementById("password").value,
+        full_name: document.getElementById("full_name").value.trim(),
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "حصل خطأ");
+    msgEl.textContent = "تم إنشاء الحساب بنجاح! روح على admin.html وسجل دخول";
+    msgEl.className = "text-sm mt-3 text-center text-emerald-600";
+  } catch (err) {
+    msgEl.textContent = err.message;
+    msgEl.className = "text-sm mt-3 text-center text-red-600";
+  }
+}
+</script>
+</body>
+</html>

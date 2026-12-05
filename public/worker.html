@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>صفحة العامل</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>body{font-family:'Cairo',sans-serif;}</style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+  <!-- شاشة تسجيل الدخول -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
+      <h1 class="text-lg font-bold text-slate-800 mb-6 text-center">دخول العامل</h1>
+      <input id="login-username" type="text" placeholder="اسم المستخدم" class="w-full border border-slate-300 rounded-xl p-3 mb-3 text-right">
+      <input id="login-password" type="password" placeholder="كلمة المرور" class="w-full border border-slate-300 rounded-xl p-3 mb-4 text-right">
+      <p id="login-error" class="text-red-600 text-sm mb-3 hidden"></p>
+      <button onclick="login()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition">دخول</button>
+    </div>
+  </div>
+
+  <!-- شاشة العامل الرئيسية -->
+  <div id="main-screen" class="hidden max-w-lg mx-auto p-4 pb-24">
+    <div class="flex items-center justify-between mb-4 pt-2">
+      <h1 id="worker-name" class="font-bold text-slate-800"></h1>
+      <button onclick="logout()" class="text-sm text-slate-400">خروج</button>
+    </div>
+
+    <!-- حالة الحضور -->
+    <div id="status-card" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-4"></div>
+
+    <!-- تبويبات -->
+    <div class="flex gap-2 mb-4 bg-slate-100 p-1 rounded-xl">
+      <button class="tab-btn flex-1 py-2 rounded-lg text-sm font-bold" data-tab="attendance">الحضور</button>
+      <button class="tab-btn flex-1 py-2 rounded-lg text-sm font-bold" data-tab="report">تقرير اليوم</button>
+      <button class="tab-btn flex-1 py-2 rounded-lg text-sm font-bold" data-tab="request">طلب</button>
+    </div>
+
+    <div id="tab-attendance" class="tab-content"></div>
+
+    <div id="tab-report" class="tab-content hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <label class="block text-sm font-bold text-slate-700 mb-2">تقرير الإنجاز اليومي</label>
+        <textarea id="report-content" rows="5" placeholder="مثال: ركّبت 5 شبابيك في الدور الثاني..." class="w-full border border-slate-300 rounded-xl p-3 text-right"></textarea>
+        <button onclick="submitReport()" class="w-full mt-3 bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 rounded-xl transition">إرسال التقرير</button>
+        <p id="report-msg" class="text-sm mt-2"></p>
+      </div>
+    </div>
+
+    <div id="tab-request" class="tab-content hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <label class="block text-sm font-bold text-slate-700 mb-2">نوع الطلب</label>
+        <select id="request-type" class="w-full border border-slate-300 rounded-xl p-3 mb-3 text-right">
+          <option value="إجازة">طلب إجازة</option>
+          <option value="سلفة">طلب سلفة</option>
+          <option value="مشكلة">بلاغ عن مشكلة</option>
+          <option value="أخرى">أخرى</option>
+        </select>
+        <textarea id="request-content" rows="4" placeholder="اكتب التفاصيل..." class="w-full border border-slate-300 rounded-xl p-3 text-right"></textarea>
+        <button onclick="submitRequest()" class="w-full mt-3 bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 rounded-xl transition">إرسال الطلب</button>
+        <p id="request-msg" class="text-sm mt-2"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/worker.js"></script>
+</body>
+</html>
